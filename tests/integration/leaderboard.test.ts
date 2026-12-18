@@ -140,16 +140,34 @@ describe("leaderboard", () => {
       // Last week the faller was on top.
       await setRating(climber.id, 1200);
       await setRating(faller.id, 1400);
-      await leaderboard.snapshotWeeklyStandings(daysAgoIso(7));
+      const lastWeek = daysAgoIso(7);
+      await leaderboard.snapshotWeeklyStandings(lastWeek);
+      const before = await leaderboard.getStandings({ weekStart: lastWeek });
 
       // This week they have swapped.
       await setRating(climber.id, 1500);
       await setRating(faller.id, 1300);
       await leaderboard.snapshotWeeklyStandings();
+      const after = await leaderboard.getStandings();
 
-      const table = await leaderboard.getStandings();
-      expect(table.find((r) => r.userId === climber.id)?.rankChange).toBe(1);
-      expect(table.find((r) => r.userId === faller.id)?.rankChange).toBe(-1);
+      const rankIn = (table: Awaited<ReturnType<typeof leaderboard.getStandings>>, id: string) =>
+        table.find((r) => r.userId === id)?.rank;
+      const rowFor = (id: string) => after.find((r) => r.userId === id);
+
+      // Asserted against the two stored tables rather than hard-coded
+      // numbers: other tests in this file share the database and leave
+      // their own players ranked, so how many places someone moves
+      // depends on who else is on the table.
+      for (const player of [climber, faller]) {
+        const previousRank = rankIn(before, player.id)!;
+        const currentRank = rankIn(after, player.id)!;
+        expect(rowFor(player.id)?.rankChange).toBe(previousRank - currentRank);
+      }
+
+      // The climber overtook the faller, so one went up and one came down.
+      expect(rowFor(climber.id)!.rankChange).toBeGreaterThan(0);
+      expect(rowFor(faller.id)!.rankChange).toBeLessThan(0);
+      expect(rankIn(after, climber.id)!).toBeLessThan(rankIn(after, faller.id)!);
     });
 
     it("treats a newcomer as having moved nowhere", async () => {
