@@ -3,6 +3,7 @@ import { db } from "../../lib/db.js";
 import { Errors } from "../../lib/errors.js";
 import { RULES } from "../../lib/time.js";
 import { recordNoShow } from "../discipline/service.js";
+import { applyRatings } from "../ratings/service.js";
 
 export interface PlayerStatInput {
   userId: string;
@@ -183,6 +184,7 @@ export async function getResult(matchId: string) {
 export interface FinalizedResult {
   matchId: string;
   penalised: Array<{ userId: string; kind: string }>;
+  rated: number;
 }
 
 /**
@@ -222,6 +224,8 @@ export async function finalizeResult(matchId: string): Promise<FinalizedResult |
       penalised.push({ userId: player.user_id, kind: applied.kind });
     }
 
-    return { matchId, penalised };
+    const rated = await applyRatings(trx, matchId);
+
+    return { matchId, penalised, rated: rated.length };
   });
 }

@@ -314,3 +314,22 @@ export async function countConduct(db: Kysely<DB>, userId: string, type: string)
     .executeTakeFirstOrThrow();
   return Number(row.count);
 }
+
+/** A player's current rating row. */
+export async function getRating(db: Kysely<DB>, userId: string) {
+  return db
+    .selectFrom("player_ratings")
+    .select(["rating", "matches_played", "is_provisional"])
+    .where("user_id", "=", userId)
+    .executeTakeFirstOrThrow();
+}
+
+/** Every rating change recorded for a player, oldest first. */
+export async function getRatingHistory(db: Kysely<DB>, userId: string) {
+  return db
+    .selectFrom("rating_history")
+    .select(["match_id", "old_rating", "new_rating", "breakdown"])
+    .where("user_id", "=", userId)
+    .orderBy("created_at")
+    .execute();
+}

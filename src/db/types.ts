@@ -30,6 +30,16 @@ export interface PlayerRatingsTable {
   updated_at: GeneratedTimestamp;
 }
 
+export interface RatingHistoryTable {
+  id: Generated<string>;
+  user_id: string;
+  match_id: string | null;
+  old_rating: number;
+  new_rating: number;
+  breakdown: unknown;
+  created_at: Generated<Timestamp>;
+}
+
 export interface FormatsTable {
   id: Generated<string>;
   name: string;
@@ -185,9 +195,18 @@ export interface PeerRatingsTable {
   created_at: Generated<Timestamp>;
 }
 
+export interface WeeklyStandingsTable {
+  week_start: string;
+  user_id: string;
+  rating: number;
+  rank: number;
+  rank_change: Generated<number>;
+}
+
 export interface DB {
   users: UsersTable;
   player_ratings: PlayerRatingsTable;
+  rating_history: RatingHistoryTable;
   formats: FormatsTable;
   venues: VenuesTable;
   pitches: PitchesTable;
@@ -203,4 +222,5 @@ export interface DB {
   player_match_stats: PlayerMatchStatsTable;
   disputes: DisputesTable;
   peer_ratings: PeerRatingsTable;
+  weekly_standings: WeeklyStandingsTable;
 }

@@ -4,6 +4,7 @@ import { requireAdmin, requireAuth } from "../auth/middleware.js";
 import { getResult, submitResult } from "./service.js";
 import { listDisputes, raiseDispute, resolveDispute } from "./disputes.js";
 import { submitPeerRatings } from "./ratings.js";
+import { ratingHistory } from "../ratings/service.js";
 import { matchLifecycleQueue, scheduleOnce } from "../../lib/queue.js";
 
 export const resultsRouter = Router();
@@ -124,6 +125,15 @@ resultsRouter.post("/matches/:id/ratings", requireAuth, async (req, res, next) =
     const matchId = z.string().uuid().parse(req.params.id);
     const { ratings } = peerRatingsSchema.parse(req.body ?? {});
     res.status(201).json(await submitPeerRatings({ matchId, raterId: req.user!.id, ratings }));
+  } catch (err) {
+    next(err);
+  }
+});
+
+resultsRouter.get("/players/:id/rating-history", requireAuth, async (req, res, next) => {
+  try {
+    const userId = z.string().uuid().parse(req.params.id);
+    res.json(await ratingHistory(userId));
   } catch (err) {
     next(err);
   }

@@ -1,6 +1,7 @@
 import { sql } from "kysely";
 import { db } from "../../lib/db.js";
 import { Errors } from "../../lib/errors.js";
+import { applyRatings } from "../ratings/service.js";
 
 export type DisputeOutcome = "DISMISSED" | "UPHELD";
 
@@ -102,7 +103,11 @@ export async function resolveDispute(input: {
         .where("match_id", "=", matchId)
         .where("status", "=", "DISPUTED")
         .execute();
-      return { outcome, resubmissionNeeded: false };
+      // Dismissing ends the argument, so the result is final here and
+      // ratings move now rather than waiting for a job that will find
+      // nothing left to do.
+      const rated = await applyRatings(trx, matchId);
+      return { outcome, resubmissionNeeded: false, rated: rated.length };
     }
 
     await trx.deleteFrom("player_match_stats").where("match_id", "=", matchId).execute();
@@ -114,7 +119,7 @@ export async function resolveDispute(input: {
       .where("status", "in", ["PLAYED", "NO_SHOW"])
       .execute();
 
-    return { outcome, resubmissionNeeded: true };
+    return { outcome, resubmissionNeeded: true, rated: 0 };
   });
 }
 
