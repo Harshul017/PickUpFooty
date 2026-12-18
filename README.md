@@ -28,6 +28,10 @@ Full design doc: see `docs/design.md`
 - **No two players in one position.** A partial unique index on
   `(match, team, slot)` settles a contested position, so two players
   tapping goalkeeper at the same instant can't both end up in goal.
+- **No rating moved twice by one match.** Finalising a result claims the
+  right to rate with a conditional update on `ratings_applied_at`, so the
+  expiry job and an admin dismissing a dispute can both reach the same
+  match without anyone's rating counting it twice.
 
 See `tests/concurrency/last-spot.test.ts` for a test that fires 200
 simultaneous join attempts at a 10-spot match and asserts exactly 10
@@ -86,13 +90,15 @@ load/             k6 load-test scripts (added in week 4)
 
 ## Status
 
-Built and tested: accounts, venues and pitches, match creation, open joins
-with a waitlist, organizer approval of join requests with automatic
-expiry, leaving a match with the late-cancellation penalty ladder and
-waitlist promotion, lineups on a formation, result submission, the
-24-hour dispute window with automatic finalisation, and peer ratings.
+The backend is feature-complete. Built and tested: accounts, venues and
+pitches, match creation, open joins with a waitlist, organizer approval of
+join requests with automatic expiry, leaving a match with the
+late-cancellation penalty ladder and waitlist promotion, lineups on a
+formation, result submission, the 24-hour dispute window with automatic
+finalisation, peer ratings, an Elo-based rating engine with an append-only
+history, and the weekly leaderboard.
 
-Next: the rating engine and the weekly leaderboard. See the design doc
+Next: a web frontend, deployment, and a k6 load test. See the design doc
 for the full plan.
 
 ## API reference (current)
@@ -128,6 +134,9 @@ for the full plan.
 | GET | `/api/v1/matches/:id/disputes` | Player | objections raised about a match |
 | PATCH | `/api/v1/admin/matches/:id/dispute` | Admin | `DISMISSED` finalises it, `UPHELD` voids it for resubmission |
 | POST | `/api/v1/matches/:id/ratings` | Participant | rate teammates 1-5 within 48 hours; may report lateness |
+| GET | `/api/v1/players/:id/rating-history` | Player | every rating change, with the reasoning behind each one |
+| GET | `/api/v1/leaderboard?week=&limit=` | — | a stored week's table, with movement since the week before |
+| GET | `/api/v1/leaderboard/scorers?days=&limit=` | — | goals and assists, counted from finalised results only |
 
 More endpoints land as each week's features are built — see the design
 doc's API section for the full planned surface.
