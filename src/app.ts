@@ -11,6 +11,7 @@ import { matchesRouter } from "./modules/matches/routes.js";
 import { requestsRouter } from "./modules/requests/routes.js";
 import { disciplineRouter } from "./modules/discipline/routes.js";
 import { resultsRouter } from "./modules/results/routes.js";
+import { leaderboardRouter } from "./modules/leaderboard/routes.js";
 
 export function buildApp() {
   const app = express();
@@ -28,6 +29,7 @@ export function buildApp() {
   app.use("/api/v1", requestsRouter);
   app.use("/api/v1", disciplineRouter);
   app.use("/api/v1", resultsRouter);
+  app.use("/api/v1", leaderboardRouter);
 
   app.use((req, res) => {
     res.status(404).json({ code: "NOT_FOUND", message: `No route for ${req.method} ${req.path}` });

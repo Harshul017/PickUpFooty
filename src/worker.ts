@@ -1,8 +1,9 @@
 import { Worker } from "bullmq";
 import { redis } from "./lib/redis.js";
 import { logger } from "./lib/logger.js";
-import { waitlistOfferQueue, scheduleOnce } from "./lib/queue.js";
+import { leaderboardQueue, waitlistOfferQueue, scheduleOnce } from "./lib/queue.js";
 import { finalizeResult } from "./modules/results/service.js";
+import { snapshotWeeklyStandings, LEADERBOARD_RULES } from "./modules/leaderboard/service.js";
 import { expireRequest } from "./modules/requests/service.js";
 import { expireOffer } from "./modules/matches/waitlist.js";
 
@@ -77,7 +78,34 @@ const matchLifecycleWorker = new Worker(
   { connection: redis }
 );
 
-for (const worker of [requestExpiryWorker, waitlistOfferWorker, matchLifecycleWorker]) {
+// Weekly standings: freeze the table every Monday morning. Re-running
+// a week recomputes it in place, so a retry or a manual rebuild after a
+// result is overturned is safe.
+const leaderboardWorker = new Worker(
+  "leaderboard",
+  async () => {
+    const ranked = await snapshotWeeklyStandings();
+    logger.info({ ranked }, "weekly standings snapshotted");
+  },
+  { connection: redis }
+);
+
+await leaderboardQueue.add(
+  "weekly-snapshot",
+  {},
+  {
+    // Monday 00:00, in the time zone the players actually live in.
+    repeat: { pattern: "0 0 * * 1", tz: LEADERBOARD_RULES.TIME_ZONE },
+    jobId: "weekly-snapshot",
+  }
+);
+
+for (const worker of [
+  requestExpiryWorker,
+  waitlistOfferWorker,
+  matchLifecycleWorker,
+  leaderboardWorker,
+]) {
   worker.on("failed", (job, err) => {
     logger.error({ jobId: job?.id, err }, "job failed");
   });

@@ -23,6 +23,11 @@ export const matchLifecycleQueue = new Queue("match-lifecycle", {
   defaultJobOptions,
 });
 
+export const leaderboardQueue = new Queue("leaderboard", {
+  connection: redis,
+  defaultJobOptions,
+});
+
 export const sweeperQueue = new Queue("sweeper", {
   connection: redis,
   defaultJobOptions,
