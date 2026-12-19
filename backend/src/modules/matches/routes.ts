@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
-import { requireAuth } from "../auth/middleware.js";
+import { optionalAuth, requireAuth } from "../auth/middleware.js";
 import * as matchesService from "./service.js";
 import { joinOpenMatch } from "./join.js";
 import { leaveMatch } from "./leave.js";
@@ -59,6 +59,15 @@ matchesRouter.get("/matches", async (req, res, next) => {
         format: query.format,
       })
     );
+  } catch (err) {
+    next(err);
+  }
+});
+
+matchesRouter.get("/matches/:id", optionalAuth, async (req, res, next) => {
+  try {
+    const matchId = z.string().uuid().parse(req.params.id);
+    res.json(await matchesService.getMatchDetail(matchId, req.user?.id));
   } catch (err) {
     next(err);
   }

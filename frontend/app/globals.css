@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens. Same names in both themes, so components never branch on theme. */
+:root {
+  --paper: #FCFCFA;
+  --surface: #FFFFFF;
+  --raised: #F1F2EF;
+  --ink: #15181B;
+  --ink-soft: #4A5157;
+  --muted: #6E7680;
+  --line: #E4E6E3;
+  --line-soft: #EFF1EE;
+  --accent: #175C43;
+  --accent-strong: #0F3F2E;
+  --accent-tint: #E7EFEA;
+  --on-accent: #FFFFFF;
+  --urgent: #B2502A;
+  --urgent-deep: #8C3D1E;
+  --urgent-tint: #FBF1EC;
+  --urgent-line: #E6CDC0;
+  --urgent-ink: #6B5248;
+  --pitch: #E8F0E9;
+  --pitch-line: #FFFFFF;
+  --chip-away: #FFFFFF;
+  --chip-away-line: #9AA3AB;
+  --chip-away-ink: #434C54;
+}
+
+.dark {
+  --paper: #111413;
+  --surface: #191D1B;
+  --raised: #212724;
+  --ink: #ECEFEC;
+  --ink-soft: #C8CFCA;
+  --muted: #99A29C;
+  --line: #2B312E;
+  --line-soft: #232926;
+  --accent: #4BA882;
+  --accent-strong: #6FC29C;
+  --accent-tint: #17241F;
+  --on-accent: #0C1210;
+  --urgent: #E08A5F;
+  --urgent-deep: #E8A074;
+  --urgent-tint: #2A1B13;
+  --urgent-line: #4E3625;
+  --urgent-ink: #C2AE9E;
+  --pitch: #15211A;
+  --pitch-line: #2E4336;
+  --chip-away: #2C3430;
+  --chip-away-line: #4A544E;
+  --chip-away-ink: #D6DCD8;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-tint: var(--accent-tint);
+  --color-on-accent: var(--on-accent);
+  --color-urgent: var(--urgent);
+  --color-urgent-deep: var(--urgent-deep);
+  --color-urgent-tint: var(--urgent-tint);
+  --color-urgent-line: var(--urgent-line);
+  --color-urgent-ink: var(--urgent-ink);
+  --color-pitch: var(--pitch);
+  --color-pitch-line: var(--pitch-line);
+  --color-chip-away: var(--chip-away);
+  --color-chip-away-line: var(--chip-away-line);
+  --color-chip-away-ink: var(--chip-away-ink);
+
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-badge: 4px;
+  --radius-control: 8px;
+  --radius-card: 10px;
+}
+
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* Every tap target is at least 44px tall. */
+@utility tap {
+  min-height: 44px;
+}

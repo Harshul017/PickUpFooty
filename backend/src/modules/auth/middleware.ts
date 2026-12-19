@@ -31,3 +31,21 @@ export function requireAdmin(req: Request, _res: Response, next: NextFunction) {
   }
   next();
 }
+
+/**
+ * Fills in req.user when a usable token is present and carries on regardless.
+ * For endpoints that are readable by anyone but say more to the player
+ * concerned — a match page that also knows whether *you* are in it.
+ */
+export function optionalAuth(req: Request, _res: Response, next: NextFunction) {
+  const header = req.headers.authorization;
+  if (!header?.startsWith("Bearer ")) return next();
+  try {
+    const payload = verifyAccessToken(header.slice("Bearer ".length));
+    req.user = { id: payload.sub, role: payload.role };
+  } catch {
+    // A bad or expired token is treated as no token, not as an error: the
+    // page still renders, just without your own state on it.
+  }
+  next();
+}
